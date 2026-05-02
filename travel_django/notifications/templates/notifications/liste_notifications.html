@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block titre %}Mes Notifications{% endblock %}
+
+{% block contenu %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>Mes Notifications</h1>
+            {% if non_lues > 0 %}
+                <p class="text-muted">Vous avez {{ non_lues }} notification{{ non_lues|pluralize }} non lue{{ non_lues|pluralize }}.</p>
+            {% endif %}
+        </div>
+        <div class="col-md-4 text-end">
+            {% if notifications %}
+                <a href="{% url 'notifications:marquer_toutes_comme_lues' %}" class="btn btn-outline-primary">
+                    <i class="fas fa-check-double"></i> Tout marquer comme lu
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if notifications %}
+        <div class="list-group">
+            {% for notification in notifications %}
+                <div class="list-group-item {% if not notification.lu %}list-group-item-primary{% endif %}">
+                    <div class="d-flex w-100 justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">
+                                <i class="fas fa-{% if notification.type == 'reservation' %}ticket-alt{% elif notification.type == 'rappel' %}clock{% elif notification.type == 'promotion' %}percent{% elif notification.type == 'paiement' %}credit-card{% else %}bell{% endif %} me-2"></i>
+                                {{ notification.titre }}
+                            </h5>
+                            <p class="mb-1">{{ notification.message }}</p>
+                            <small class="text-muted">
+                                {{ notification.date_creation|date:"d/m/Y" }}
+                                {% if notification.voyage %}
+                                    - <a href="{% url 'voyages:detail_voyage' notification.voyage.id %}">Voir le voyage</a>
+                                {% endif %}
+                                {% if notification.reservation %}
+                                    - <a href="{% url 'voyages:detail_reservation' notification.reservation.id %}">Voir la réservation</a>
+                                {% endif %}
+                            </small>
+                        </div>
+                        <div class="btn-group">
+                            {% if not notification.lu %}
+                                <a href="{% url 'notifications:marquer_comme_lu' notification.id %}" 
+                                   class="btn btn-sm btn-outline-primary"
+                                   title="Marquer comme lu">
+                                    <i class="fas fa-check"></i>
+                                </a>
+                            {% endif %}
+                            <a href="{% url 'notifications:supprimer_notification' notification.id %}" 
+                               class="btn btn-sm btn-outline-danger"
+                               title="Supprimer"
+                               onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette notification ?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if notifications.has_other_pages %}
+            <nav aria-label="Navigation des notifications" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if notifications.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ notifications.previous_page_number }}">Précédent</a>
+                        </li>
+                    {% endif %}
+
+                    {% for num in notifications.paginator.page_range %}
+                        {% if notifications.number == num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ num }}</span>
+                            </li>
+                        {% elif num > notifications.number|add:'-3' and num < notifications.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if notifications.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ notifications.next_page_number }}">Suivant</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Vous n'avez aucune notification pour le moment.
+        </div>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des actions en AJAX
+    const notificationsList = document.querySelector('.list-group');
+    
+    notificationsList.addEventListener('click', function(e) {
+        const target = e.target.closest('a[href*="marquer-lu"], a[href*="supprimer"]');
+        if (!target) return;
+        
+        e.preventDefault();
+        
+        if (target.href.includes('supprimer') && !confirm('Êtes-vous sûr de vouloir supprimer cette notification ?')) {
+            return;
+        }
+        
+        fetch(target.href, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const item = target.closest('.list-group-item');
+                if (target.href.includes('supprimer')) {
+                    item.remove();
+                } else {
+                    item.classList.remove('list-group-item-primary');
+                    target.remove();
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
+{% endblock %} 

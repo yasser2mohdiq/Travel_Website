@@ -1,0 +1,5 @@
+                        {% if request.user.is_authenticated and request.user.type_utilisateur and (request.user.type_utilisateur == 'agent' or request.user.type_utilisateur == 'admin') %}
+                        <a href="{% url 'voyages:modifier_voyage' voyage.id %}" class="btn-modifier">
+                            Modifier
+                        </a>
+                        {% endif %} 

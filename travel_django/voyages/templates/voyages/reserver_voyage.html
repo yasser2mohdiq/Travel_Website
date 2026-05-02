@@ -1,0 +1,272 @@
+{% extends 'base.html' %}
+
+{% block title %}Réserver un voyage - Tripilo{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+        min-height: 100vh;
+    }
+    .reservation-card {
+        background: #fff;
+        border-radius: 1.5rem;
+        box-shadow: 0 8px 32px 0 rgba(26,35,126,0.15);
+        padding: 2rem 2.5rem;
+        margin-bottom: 2rem;
+        position: relative;
+    }
+    .reservation-card .card-header {
+        background: linear-gradient(90deg, #3949ab 60%, #ff9800 100%);
+        border-radius: 1.5rem 1.5rem 0 0;
+        color: #fff;
+        padding: 1.2rem 2rem;
+        margin: -2rem -2.5rem 2rem -2.5rem;
+        box-shadow: 0 4px 16px 0 rgba(26,35,126,0.08);
+    }
+    .reservation-card .form-floating > .form-control:focus {
+        border-color: #ff9800;
+        box-shadow: 0 0 0 0.2rem rgba(255,152,0,0.15);
+    }
+    .reservation-card .form-floating > label {
+        color: #3949ab;
+    }
+    .reservation-card .btn-primary {
+        background: #ff9800;
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        letter-spacing: 1px;
+        transition: background 0.2s;
+    }
+    .reservation-card .btn-primary:hover {
+        background: #fb8c00;
+    }
+    .reservation-card .btn-outline-secondary {
+        border-color: #3949ab;
+        color: #3949ab;
+    }
+    .reservation-card .btn-outline-secondary:hover {
+        background: #3949ab;
+        color: #fff;
+    }
+    .reservation-card .form-check-input:checked {
+        background-color: #ff9800;
+        border-color: #ff9800;
+    }
+    .reservation-card .form-check-label {
+        color: #1a237e;
+    }
+    .reservation-card .display-6 {
+        color: #ff9800 !important;
+    }
+    .reservation-card .section-title {
+        color: #3949ab;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        letter-spacing: 1px;
+    }
+    @media (max-width: 768px) {
+        .reservation-card {
+            padding: 1rem 0.5rem;
+        }
+        .reservation-card .card-header {
+            padding: 1rem 1rem;
+            margin: -1rem -0.5rem 1rem -0.5rem;
+        }
+    }
+</style>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="reservation-card">
+                {% if voyage %}
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="fas fa-plane fa-lg me-2"></i>
+                    <span>Résumé du voyage</span>
+                </div>
+                <div class="card-body pb-0">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="fw-bold mb-1">{{ voyage.nom }}</h6>
+                            <p class="mb-1"><i class="fas fa-map-marker-alt me-2"></i>{{ voyage.destination }}</p>
+                            <p class="mb-1"><i class="fas fa-calendar me-2"></i>Départ : {{ voyage.date_depart|date:"d/m/Y" }}</p>
+                            <p class="mb-1"><i class="fas fa-calendar-check me-2"></i>Retour : {{ voyage.date_retour|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <span class="display-6 fw-bold">{{ voyage.prix }} €</span>
+                            <p class="text-muted mb-0">par personne</p>
+                            <p class="mb-0"><i class="fas fa-users me-2"></i>{{ voyage.places_disponibles }} places</p>
+                        </div>
+                    </div>
+                </div>
+                    {% endif %}
+                <div class="card-body pt-0">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <!-- Informations personnelles -->
+                        <div class="mb-4">
+                            <h2 class="section-title">
+                                <i class="fas fa-user me-2"></i>Informations personnelles
+                            </h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.nom }}
+                                        <label for="{{ form.nom.id_for_label }}">Nom</label>
+                                        {% if form.nom.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.nom.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                    </div>
+                            </div>
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                        {{ form.prenom }}
+                                        <label for="{{ form.prenom.id_for_label }}">Prénom</label>
+                                        {% if form.prenom.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.prenom.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                            </div>
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                {{ form.email }}
+                                        <label for="{{ form.email.id_for_label }}">Email</label>
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.email.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                    </div>
+                            </div>
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                {{ form.telephone }}
+                                        <label for="{{ form.telephone.id_for_label }}">Téléphone</label>
+                                {% if form.telephone.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.telephone.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Détails de la réservation -->
+                        <div class="mb-4">
+                            <h2 class="section-title">
+                                <i class="fas fa-users me-2"></i>Détails de la réservation
+                            </h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                {{ form.nombre_adultes }}
+                                        <label for="{{ form.nombre_adultes.id_for_label }}">Nombre d'adultes</label>
+                                {% if form.nombre_adultes.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.nombre_adultes.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                    </div>
+                            </div>
+                            <div class="col-md-6">
+                                    <div class="form-floating">
+                                {{ form.nombre_enfants }}
+                                        <label for="{{ form.nombre_enfants.id_for_label }}">Nombre d'enfants</label>
+                                {% if form.nombre_enfants.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.nombre_enfants.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                {{ form.ages_enfants }}
+                                        <label for="{{ form.ages_enfants.id_for_label }}">Âges des enfants (séparés par des virgules)</label>
+                                {% if form.ages_enfants.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.ages_enfants.errors %}{{ error }}{% endfor %}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Options et préférences -->
+                        <div class="mb-4">
+                            <h2 class="section-title">
+                                <i class="fas fa-cog me-2"></i>Options &amp; Préférences
+                            </h2>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                    <label class="form-label">Options supplémentaires</label>
+                                    <div class="row g-3">
+                                        {% for option in form.options_choisies %}
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                {{ option.tag }}
+                                                <label class="form-check-label" for="{{ option.id_for_label }}">
+                                                    {{ option.choice_label }}
+                                                </label>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% if form.options_choisies.errors %}
+                                    <div class="invalid-feedback d-block">
+                                            {% for error in form.options_choisies.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                    <div class="form-floating">
+                                {{ form.repas_speciaux }}
+                                        <label for="{{ form.repas_speciaux.id_for_label }}">Repas spéciaux (allergies, préférences...)</label>
+                                {% if form.repas_speciaux.errors %}
+                            <div class="invalid-feedback d-block">
+                                                {% for error in form.repas_speciaux.errors %}{{ error }}{% endfor %}
+                                    </div>
+                                {% endif %}
+                                    </div>
+                            </div>
+                            <div class="col-12">
+                                    <div class="form-floating">
+                                {{ form.commentaires }}
+                                        <label for="{{ form.commentaires.id_for_label }}">Commentaires</label>
+                                {% if form.commentaires.errors %}
+                                    <div class="invalid-feedback d-block">
+                                                {% for error in form.commentaires.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Boutons -->
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plane-departure me-2"></i>Réserver maintenant
+                            </button>
+                            <a href="{% url 'voyages:accueil' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

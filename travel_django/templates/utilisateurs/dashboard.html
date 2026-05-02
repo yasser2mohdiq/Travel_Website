@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mon Espace Client - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- En-tête du tableau de bord -->
+    <div class="dashboard-header">
+        <h1>Bienvenue, {{ user.prenom }}</h1>
+        <div class="user-stats">
+            <div class="stat-box">
+                <span class="stat-number">{{ reservations_count }}</span>
+                <span class="stat-label">Réservations</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number">{{ points_fidelite }}</span>
+                <span class="stat-label">Points Fidélité</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu rapide -->
+    <div class="quick-actions">
+        <a href="{% url 'utilisateurs:edit_profile' %}" class="action-card">
+            <i class="fas fa-user-edit"></i>
+            <span>Modifier mon profil</span>
+        </a>
+        <a href="{% url 'voyages:mes_reservations' %}" class="action-card">
+            <i class="fas fa-ticket-alt"></i>
+            <span>Mes réservations</span>
+        </a>
+        <a href="{% url 'utilisateurs:documents' %}" class="action-card">
+            <i class="fas fa-folder"></i>
+            <span>Mes documents</span>
+        </a>
+        <a href="{% url 'notifications:list' %}" class="action-card">
+            <i class="fas fa-bell"></i>
+            <span>Notifications</span>
+            {% if notifications_non_lues %}
+                <span class="badge">{{ notifications_non_lues }}</span>
+            {% endif %}
+        </a>
+    </div>
+
+    <!-- Prochains voyages -->
+    <div class="upcoming-trips">
+        <h2>Mes prochains voyages</h2>
+        {% if prochains_voyages %}
+            <div class="trips-grid">
+                {% for reservation in prochains_voyages %}
+                    <div class="trip-card">
+                        <div class="trip-image">
+                            {% if reservation.voyage.image %}
+                                <img src="{{ reservation.voyage.image.url }}" alt="{{ reservation.voyage.nom }}">
+                            {% endif %}
+                        </div>
+                        <div class="trip-info">
+                            <h3>{{ reservation.voyage.nom }}</h3>
+                            <p class="destination">{{ reservation.voyage.destination }}</p>
+                            <p class="dates">{{ reservation.voyage.date_depart|date:"d/m/Y" }} - {{ reservation.voyage.date_retour|date:"d/m/Y" }}</p>
+                            <div class="trip-status {{ reservation.statut|lower }}">
+                                {{ reservation.get_statut_display }}
+                            </div>
+                            <a href="{% url 'voyages:detail_reservation' reservation.id %}" class="btn-details">Voir les détails</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-plane-slash"></i>
+                <p>Vous n'avez pas de voyages prévus</p>
+                <a href="{% url 'voyages:liste' %}" class="btn-primary">Découvrir nos voyages</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Historique récent -->
+    <div class="recent-activity">
+        <h2>Activité récente</h2>
+        <div class="activity-timeline">
+            {% for activite in activites_recentes %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="{{ activite.icon }}"></i>
+                    </div>
+                    <div class="activity-content">
+                        <p class="activity-text">{{ activite.description }}</p>
+                        <span class="activity-date">{{ activite.date|date:"d/m/Y" }}</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="no-activity">Aucune activité récente</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .user-stats {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .stat-box {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--primary);
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .action-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+        text-decoration: none;
+        color: inherit;
+        transition: transform 0.2s;
+    }
+
+    .action-card:hover {
+        transform: translateY(-2px);
+    }
+
+    .action-card i {
+        font-size: 2rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .trips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .trip-card {
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .trip-image {
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .trip-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .trip-info {
+        padding: 1rem;
+    }
+
+    .trip-status {
+        display: inline-block;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        margin: 0.5rem 0;
+    }
+
+    .trip-status.confirme { background: #e3fcef; color: #0a6c3b; }
+    .trip-status.en_attente { background: #fff3cd; color: #856404; }
+    .trip-status.annule { background: #f8d7da; color: #721c24; }
+
+    .activity-timeline {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .activity-item {
+        display: flex;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .activity-item:last-child {
+        border-bottom: none;
+    }
+
+    .activity-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+
+    @media (max-width: 768px) {
+        .dashboard-header {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .user-stats {
+            margin-top: 1rem;
+        }
+
+        .quick-actions {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+{% endblock %} 

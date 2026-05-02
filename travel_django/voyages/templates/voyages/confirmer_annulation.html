@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirmer l'annulation - Tripilo{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">Confirmer l'annulation</h1>
+                <p class="lead mb-4">Êtes-vous sûr de vouloir annuler cette réservation ?</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h2 class="h5 fw-bold mb-3">Détails de la réservation</h2>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <i class="fas fa-plane me-2"></i>
+                                    <strong>Voyage :</strong> {{ reservation.voyage.nom }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-map-marker-alt me-2"></i>
+                                    <strong>Destination :</strong> {{ reservation.voyage.destination }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-2">
+                                    <i class="fas fa-calendar me-2"></i>
+                                    <strong>Date de départ :</strong> {{ reservation.voyage.date_depart|date:"d/m/Y" }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-users me-2"></i>
+                                    <strong>Nombre de personnes :</strong> {{ reservation.nombre_personnes }}
+                                </p>
+                                <p class="mb-2">
+                                    <i class="fas fa-euro-sign me-2"></i>
+                                    <strong>Prix total :</strong> {{ reservation.prix_total }} €
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if reservation.peut_annuler %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Note :</strong> L'annulation est possible jusqu'à 48 heures avant le départ.
+                        </div>
+                        
+                        <form method="post" class="mt-4">
+                            {% csrf_token %}
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-times me-2"></i>Confirmer l'annulation
+                                </button>
+                                <a href="{% url 'voyages:mes_reservations' %}" class="btn btn-outline-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Retour aux réservations
+                                </a>
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <strong>Cette réservation ne peut plus être annulée.</strong>
+                            <p class="mb-0 mt-2">Raisons possibles :</p>
+                            <ul class="mb-0">
+                                <li>Le délai d'annulation est dépassé (moins de 48h avant le départ)</li>
+                                <li>La réservation est déjà annulée</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <a href="{% url 'voyages:mes_reservations' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Retour aux réservations
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

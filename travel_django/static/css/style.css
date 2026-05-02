@@ -1,0 +1,231 @@
+/* Variables globales */
+:root {
+    --primary-color: #00bcd4; /* turquoise hero */
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --info-color: #00bcd4;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-color: #f8f9fa;
+    --dark-color: #212529;
+}
+
+/* Styles généraux */
+body {
+    font-family: 'Roboto', sans-serif;
+    color: var(--dark-color);
+    background-color: #f4fcfa; /* fond très clair turquoise */
+}
+
+/* En-tête et navigation */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+/* Cartes */
+.card {
+    border: none;
+    transition: transform 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.card-header {
+    border-bottom: none;
+}
+
+/* Images */
+.img-voyage {
+    height: 200px;
+    object-fit: cover;
+}
+
+.img-profil {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+}
+
+/* Boutons */
+.btn {
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.btn-primary:hover {
+    background-color: #0097a7;
+    border-color: #008b9a;
+}
+
+/* Formulaires */
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.form-label {
+    font-weight: 500;
+}
+
+/* Alertes */
+.alert {
+    border: none;
+    border-radius: 0.5rem;
+}
+
+/* Badges */
+.badge {
+    font-weight: 500;
+    padding: 0.5em 1em;
+}
+
+.badge.bg-primary, .badge.bg-primary[href] {
+    background-color: var(--primary-color) !important;
+}
+
+/* Liste des voyages */
+.voyage-card {
+    height: 100%;
+}
+
+.voyage-card .card-img-top {
+    height: 200px;
+    object-fit: cover;
+}
+
+/* Pagination */
+.pagination .page-link {
+    color: var(--primary-color);
+    padding: 0.75rem 1rem;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* Footer */
+footer {
+    background-color: var(--dark-color);
+    color: var(--light-color);
+    padding: 3rem 0;
+    margin-top: 4rem;
+}
+
+footer a {
+    color: var(--light-color);
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: var(--primary-color);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .navbar-brand {
+        font-size: 1.2rem;
+    }
+    
+    .img-voyage {
+        height: 150px;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animations */
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Notifications */
+.notification-badge {
+    position: relative;
+}
+
+.notification-count {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background-color: var(--danger-color);
+    color: white;
+    border-radius: 50%;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+/* Timeline pour l'itinéraire */
+.timeline {
+    position: relative;
+    padding: 20px 0;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: var(--primary-color);
+    transform: translateX(-50%);
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.timeline-content {
+    position: relative;
+    padding: 20px;
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+a, .btn-link {
+    color: var(--primary-color);
+}
+
+a:hover, .btn-link:hover {
+    color: #008b9a;
+}
+
+.hero-section {
+    box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    margin-top: 2rem;
+    background-color: #e0f7fa;
+}
+
+.card-footer, .card-header {
+    background-color: #e0f7fa;
+} 

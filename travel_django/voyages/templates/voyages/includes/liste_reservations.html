@@ -1,0 +1,87 @@
+{% for reservation in reservations %}
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row align-items-center">
+            <div class="col-md-4">
+                <h5 class="mb-1">{{ reservation.voyage.titre }}</h5>
+                <p class="mb-1">
+                    <i class="fas fa-user"></i> {{ reservation.prenom }} {{ reservation.nom }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-envelope"></i> {{ reservation.email }}
+                </p>
+                {% if reservation.telephone %}
+                <p class="mb-1">
+                    <i class="fas fa-phone"></i> {{ reservation.telephone }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4">
+                <p class="mb-1">
+                    <i class="fas fa-users"></i> {{ reservation.nombre_personnes }} personne{{ reservation.nombre_personnes|pluralize }}
+                    ({{ reservation.nombre_adultes }} adulte{{ reservation.nombre_adultes|pluralize }}, 
+                    {{ reservation.nombre_enfants }} enfant{{ reservation.nombre_enfants|pluralize }})
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-calendar"></i> Départ : {{ reservation.voyage.date_depart|date:"d/m/Y" }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-euro-sign"></i> Prix total : {{ reservation.prix_total }} €
+                </p>
+                {% if reservation.repas_speciaux %}
+                <p class="mb-1">
+                    <i class="fas fa-utensils"></i> {{ reservation.repas_speciaux }}
+                </p>
+                {% endif %}
+            </div>
+            <div class="col-md-4 text-end">
+                {% if reservation.statut == 'en_attente' %}
+                    <form method="post" action="{% url 'voyages:valider_reservation' reservation.pk %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="confirmer">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Confirmer
+                        </button>
+                    </form>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRefus{{ reservation.pk }}">
+                        <i class="fas fa-times"></i> Refuser
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if reservation.statut == 'en_attente' %}
+<!-- Modal de refus pour chaque réservation -->
+<div class="modal fade" id="modalRefus{{ reservation.pk }}" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'voyages:valider_reservation' reservation.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="refuser">
+                
+                <div class="modal-header">
+                    <h5 class="modal-title">Motif du refus</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="raison{{ reservation.pk }}">Veuillez expliquer la raison du refus :</label>
+                        <textarea name="raison" id="raison{{ reservation.pk }}" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger">Confirmer le refus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% empty %}
+<p class="text-muted">Aucune réservation trouvée.</p>
+{% endfor %} 

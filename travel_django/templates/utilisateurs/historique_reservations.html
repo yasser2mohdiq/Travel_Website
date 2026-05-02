@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Historique des Réservations - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="reservations-container">
+    <div class="reservations-header">
+        <h1>Historique des Réservations</h1>
+        
+        <!-- Filtres -->
+        <div class="filters">
+            <form method="get" class="filter-form">
+                <div class="filter-group">
+                    <label for="statut">Statut</label>
+                    <select name="statut" id="statut">
+                        <option value="">Tous</option>
+                        <option value="confirme" {% if statut == 'confirme' %}selected{% endif %}>Confirmé</option>
+                        <option value="en_attente" {% if statut == 'en_attente' %}selected{% endif %}>En attente</option>
+                        <option value="annule" {% if statut == 'annule' %}selected{% endif %}>Annulé</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="periode">Période</label>
+                    <select name="periode" id="periode">
+                        <option value="">Toutes les dates</option>
+                        <option value="future" {% if periode == 'future' %}selected{% endif %}>Voyages à venir</option>
+                        <option value="passe" {% if periode == 'passe' %}selected{% endif %}>Voyages passés</option>
+                        <option value="mois" {% if periode == 'mois' %}selected{% endif %}>Ce mois</option>
+                        <option value="annee" {% if periode == 'annee' %}selected{% endif %}>Cette année</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-filter">Filtrer</button>
+            </form>
+        </div>
+    </div>
+
+    {% if reservations %}
+        <div class="reservations-list">
+            {% for reservation in reservations %}
+                <div class="reservation-card">
+                    <div class="reservation-image">
+                        {% if reservation.voyage.image %}
+                            <img src="{{ reservation.voyage.image.url }}" alt="{{ reservation.voyage.nom }}">
+                        {% endif %}
+                    </div>
+                    <div class="reservation-details">
+                        <div class="reservation-header">
+                            <h2>{{ reservation.voyage.nom }}</h2>
+                            <span class="status {{ reservation.statut }}">
+                                {{ reservation.get_statut_display }}
+                            </span>
+                        </div>
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>{{ reservation.voyage.destination }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-calendar"></i>
+                                <span>{{ reservation.voyage.date_depart|date:"d/m/Y" }} - {{ reservation.voyage.date_retour|date:"d/m/Y" }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-users"></i>
+                                <span>{{ reservation.nombre_personnes }} personne{{ reservation.nombre_personnes|pluralize }}</span>
+                            </div>
+                            <div class="info-item">
+                                <i class="fas fa-euro-sign"></i>
+                                <span>{{ reservation.prix_total }} €</span>
+                            </div>
+                        </div>
+                        <div class="reservation-actions">
+                            <a href="{% url 'voyages:detail_reservation' reservation.id %}" class="btn-details">
+                                Voir les détails
+                            </a>
+                            {% if reservation.peut_etre_modifiee %}
+                                <a href="{% url 'voyages:modifier_reservation' reservation.id %}" class="btn-modifier">
+                                    Modifier
+                                </a>
+                            {% endif %}
+                            {% if reservation.peut_etre_annulee %}
+                                <button class="btn-annuler" data-reservation="{{ reservation.id }}">
+                                    Annuler
+                                </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if reservations.has_other_pages %}
+            <div class="pagination">
+                {% if reservations.has_previous %}
+                    <a href="?page={{ reservations.previous_page_number }}{% if statut %}&statut={{ statut }}{% endif %}{% if periode %}&periode={{ periode }}{% endif %}" class="page-link">&laquo; Précédent</a>
+                {% endif %}
+
+                {% for num in reservations.paginator.page_range %}
+                    {% if reservations.number == num %}
+                        <span class="page-link active">{{ num }}</span>
+                    {% else %}
+                        <a href="?page={{ num }}{% if statut %}&statut={{ statut }}{% endif %}{% if periode %}&periode={{ periode }}{% endif %}" class="page-link">{{ num }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if reservations.has_next %}
+                    <a href="?page={{ reservations.next_page_number }}{% if statut %}&statut={{ statut }}{% endif %}{% if periode %}&periode={{ periode }}{% endif %}" class="page-link">Suivant &raquo;</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-calendar-times"></i>
+            <p>Aucune réservation trouvée</p>
+            <a href="{% url 'voyages:liste' %}" class="btn-primary">Découvrir nos voyages</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmation d'annulation -->
+<div id="modal-annulation" class="modal" style="display: none;">
+    <div class="modal-content">
+        <h3>Confirmer l'annulation</h3>
+        <p>Êtes-vous sûr de vouloir annuler cette réservation ?</p>
+        <div class="modal-actions">
+            <button id="confirmer-annulation" class="btn-danger">Confirmer</button>
+            <button id="annuler-annulation" class="btn-secondary">Annuler</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reservations-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .reservations-header {
+        margin-bottom: 2rem;
+    }
+
+    .filters {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-top: 1.5rem;
+    }
+
+    .filter-form {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+    }
+
+    .filter-group {
+        flex: 1;
+    }
+
+    .filter-group label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #6c757d;
+    }
+
+    .filter-group select {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+
+    .btn-filter {
+        padding: 0.5rem 1.5rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .reservation-card {
+        display: flex;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+    }
+
+    .reservation-image {
+        width: 300px;
+        overflow: hidden;
+    }
+
+    .reservation-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .reservation-details {
+        flex: 1;
+        padding: 1.5rem;
+    }
+
+    .reservation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .status {
+        padding: 0.25rem 0.75rem;
+        border-radius: 4px;
+        font-size: 0.875rem;
+    }
+
+    .status.confirme { background: #e3fcef; color: #0a6c3b; }
+    .status.en_attente { background: #fff3cd; color: #856404; }
+    .status.annule { background: #f8d7da; color: #721c24; }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-item i {
+        color: var(--primary);
+    }
+
+    .reservation-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-details, .btn-modifier, .btn-annuler {
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .btn-details {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-modifier {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeeba;
+    }
+
+    .btn-annuler {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 2rem;
+    }
+
+    .page-link {
+        padding: 0.5rem 1rem;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .page-link.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 8px;
+        max-width: 400px;
+        width: 100%;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .reservations-container {
+            padding: 1rem;
+        }
+
+        .filter-form {
+            flex-direction: column;
+        }
+
+        .reservation-card {
+            flex-direction: column;
+        }
+
+        .reservation-image {
+            width: 100%;
+            height: 200px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .reservation-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('modal-annulation');
+    const btnsAnnuler = document.querySelectorAll('.btn-annuler');
+    const btnConfirmer = document.getElementById('confirmer-annulation');
+    const btnAnnulerModal = document.getElementById('annuler-annulation');
+    let reservationId = null;
+
+    btnsAnnuler.forEach(btn => {
+        btn.addEventListener('click', function() {
+            reservationId = this.dataset.reservation;
+            modal.style.display = 'flex';
+        });
+    });
+
+    btnAnnulerModal.addEventListener('click', function() {
+        modal.style.display = 'none';
+    });
+
+    btnConfirmer.addEventListener('click', function() {
+        if (reservationId) {
+            window.location.href = `/voyages/annuler-reservation/${reservationId}/`;
+        }
+    });
+
+    window.addEventListener('click', function(event) {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %} 

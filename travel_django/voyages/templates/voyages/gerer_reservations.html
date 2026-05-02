@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block titre %}Gérer les réservations{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="mb-4">
+                <i class="fas fa-tasks"></i> Gestion des réservations
+            </h1>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card shadow">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#en-attente" data-bs-toggle="tab">
+                                En attente ({{ en_attente|length }})
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#confirmees" data-bs-toggle="tab">
+                                Confirmées ({{ confirmees|length }})
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#refusees" data-bs-toggle="tab">
+                                Refusées ({{ refusees|length }})
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#annulees" data-bs-toggle="tab">
+                                Annulées ({{ annulees|length }})
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="en-attente">
+                            {% if en_attente %}
+                                {% include "voyages/includes/liste_reservations.html" with reservations=en_attente %}
+                            {% else %}
+                                <p class="text-muted">Aucune réservation en attente.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="tab-pane fade" id="confirmees">
+                            {% if confirmees %}
+                                {% include "voyages/includes/liste_reservations.html" with reservations=confirmees %}
+                            {% else %}
+                                <p class="text-muted">Aucune réservation confirmée.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="tab-pane fade" id="refusees">
+                            {% if refusees %}
+                                {% include "voyages/includes/liste_reservations.html" with reservations=refusees %}
+                            {% else %}
+                                <p class="text-muted">Aucune réservation refusée.</p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="tab-pane fade" id="annulees">
+                            {% if annulees %}
+                                {% include "voyages/includes/liste_reservations.html" with reservations=annulees %}
+                            {% else %}
+                                <p class="text-muted">Aucune réservation annulée.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

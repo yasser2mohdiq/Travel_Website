@@ -1,0 +1,84 @@
+{% extends "voyages/admin_base.html" %}
+{% load static %}
+
+{% block page_title %}Liste des voyages{% endblock %}
+
+{% block admin_content %}
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-6">
+                <label for="search" class="form-label">Rechercher</label>
+                <input type="text" class="form-control" id="search" name="search" placeholder="Rechercher un voyage..." value="{{ request.GET.search }}">
+            </div>
+            <div class="col-md-3">
+                <label for="sort" class="form-label">Trier par</label>
+                <select class="form-select" id="sort" name="sort">
+                    <option value="">Sélectionner</option>
+                    <option value="prix_asc" {% if request.GET.sort == 'prix_asc' %}selected{% endif %}>Prix (bas à élevé)</option>
+                    <option value="prix_desc" {% if request.GET.sort == 'prix_desc' %}selected{% endif %}>Prix (élevé à bas)</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Filtrer</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    {% for voyage in voyages %}
+    <div class="col">
+        <div class="card h-100 shadow-sm">
+            <div class="voyage-img-wrapper" style="height: 200px; overflow: hidden;">
+                <img src="{% if voyage.image %}{{ voyage.image.url }}{% else %}{% static 'images/default-hero.jpg' %}{% endif %}" class="card-img-top" alt="Image du voyage" style="object-fit: cover; width: 100%; height: 100%;">
+            </div>
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title mb-2">{{ voyage.titre }}</h5>
+                <ul class="list-unstyled mb-2">
+                    <li class="mb-1"><i class="fas fa-map-marker-alt text-primary me-2"></i><strong>Départ:</strong> {{ voyage.lieu_depart }}</li>
+                    <li class="mb-1"><i class="fas fa-map-signs text-success me-2"></i><strong>Destination:</strong> {{ voyage.destination }}</li>
+                    <li class="mb-1"><i class="fas fa-calendar-alt text-primary me-2"></i><strong>Départ:</strong> {{ voyage.date_depart|date:"d/m/Y" }}</li>
+                    <li class="mb-1"><i class="fas fa-calendar-check text-success me-2"></i><strong>Retour:</strong> {{ voyage.date_retour|date:"d/m/Y" }}</li>
+                </ul>
+                <p class="card-text mb-1"><i class="fas fa-users text-primary me-2"></i>
+                    {% if voyage.est_complet %}
+                        <span class="badge bg-danger">Complet</span>
+                    {% else %}
+                        {{ voyage.places_disponibles }} places
+                    {% endif %}
+                </p>
+                <p class="card-text mb-2"><span class="fw-bold text-primary">{{ voyage.prix }} €</span> <span class="text-muted">par personne</span></p>
+                <div class="mt-auto">
+                    <div class="btn-group w-100" role="group">
+                        <a href="{% url 'voyages:detail_voyage' pk=voyage.id %}" class="btn btn-outline-info" title="Voir les détails"><i class="fas fa-eye"></i></a>
+                        {% if request.user.is_authenticated and request.user.type_utilisateur == 'agent' %}
+                        <a href="{% url 'voyages:modifier_voyage' pk=voyage.id %}" class="btn btn-outline-warning" title="Modifier"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'voyages:supprimer_voyage' pk=voyage.id %}" class="btn btn-outline-danger" title="Supprimer"><i class="fas fa-trash"></i></a>
+                        {% elif request.user.is_authenticated and request.user.type_utilisateur == 'admin' %}
+                        <a href="{% url 'voyages:modifier_voyage' pk=voyage.id %}" class="btn btn-outline-warning" title="Modifier"><i class="fas fa-edit"></i></a>
+                        <a href="{% url 'voyages:supprimer_voyage' pk=voyage.id %}" class="btn btn-outline-danger" title="Supprimer"><i class="fas fa-trash"></i></a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center">
+        <div class="alert alert-info">Aucun voyage n'a été créé.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.voyage-img-wrapper img {
+    transition: transform 0.3s;
+}
+.voyage-img-wrapper img:hover {
+    transform: scale(1.05);
+}
+</style>
+{% endblock %} 

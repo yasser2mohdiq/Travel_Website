@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    {% if voyage %}
+        Modifier {{ voyage.nom }} - Tripilo
+    {% else %}
+        Créer un nouveau voyage - Tripilo
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4">
+                    {% if voyage %}
+                        Modifier {{ voyage.nom }}
+                    {% else %}
+                        Créer un nouveau voyage
+                    {% endif %}
+                </h1>
+                <p class="lead mb-4">
+                    {% if voyage %}
+                        Modifiez les informations de ce voyage.
+                    {% else %}
+                        Remplissez le formulaire ci-dessous pour créer un nouveau voyage.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <i class="fas fa-exclamation-circle me-2"></i>{{ error }}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="row g-4">
+                            <!-- Informations principales -->
+                            <div class="col-12">
+                                <h2 class="h5 fw-bold mb-3">Informations principales</h2>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.nom }}
+                                    <label for="{{ form.nom.id_for_label }}">Nom du voyage</label>
+                                    {% if form.nom.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.nom.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.destination }}
+                                    <label for="{{ form.destination.id_for_label }}">Destination</label>
+                                    {% if form.destination.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.destination.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.date_depart }}
+                                    <label for="{{ form.date_depart.id_for_label }}">Date de départ</label>
+                                    {% if form.date_depart.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.date_depart.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.duree }}
+                                    <label for="{{ form.duree.id_for_label }}">Durée (jours)</label>
+                                    {% if form.duree.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.duree.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Prix et places -->
+                            <div class="col-12">
+                                <h2 class="h5 fw-bold mb-3">Prix et places</h2>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.prix_personne }}
+                                    <label for="{{ form.prix_personne.id_for_label }}">Prix par personne (€)</label>
+                                    {% if form.prix_personne.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.prix_personne.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.places_disponibles }}
+                                    <label for="{{ form.places_disponibles.id_for_label }}">Places disponibles</label>
+                                    {% if form.places_disponibles.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.places_disponibles.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Description et détails -->
+                            <div class="col-12">
+                                <h2 class="h5 fw-bold mb-3">Description et détails</h2>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="form-floating mb-3">
+                                    {{ form.description }}
+                                    <label for="{{ form.description.id_for_label }}">Description</label>
+                                    {% if form.description.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.description.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.niveau_difficulte }}
+                                    <label for="{{ form.niveau_difficulte.id_for_label }}">Niveau de difficulté</label>
+                                    {% if form.niveau_difficulte.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.niveau_difficulte.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-floating mb-3">
+                                    {{ form.transport }}
+                                    <label for="{{ form.transport.id_for_label }}">Transport</label>
+                                    {% if form.transport.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.transport.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Image -->
+                            <div class="col-12">
+                                <h2 class="h5 fw-bold mb-3">Image</h2>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    <label for="{{ form.image.id_for_label }}" class="form-label">Image du voyage</label>
+                                    {{ form.image }}
+                                    {% if form.image.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.image.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    {% if voyage.image %}
+                                        <div class="mt-2">
+                                            <img src="{{ voyage.image.url }}" alt="Image actuelle" class="img-thumbnail" style="max-height: 200px;">
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <!-- Catégories -->
+                            <div class="col-12">
+                                <h2 class="h5 fw-bold mb-3">Catégories</h2>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="mb-3">
+                                    {{ form.categories }}
+                                    {% if form.categories.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            {% for error in form.categories.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                {% if voyage %}
+                                    Enregistrer les modifications
+                                {% else %}
+                                    Créer le voyage
+                                {% endif %}
+                            </button>
+                            <a href="{% url 'voyages:liste_voyages' %}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+// Activer la validation Bootstrap
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %}
+{% endblock %} 

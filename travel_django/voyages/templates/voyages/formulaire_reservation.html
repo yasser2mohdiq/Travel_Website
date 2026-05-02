@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block titre %}Réserver - {{ voyage.nom }}{% endblock %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">Réserver votre voyage</h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h4>{{ voyage.nom }}</h4>
+                    <p><strong>Destination :</strong> {{ voyage.destination }}</p>
+                    <p><strong>Dates :</strong> Du {{ voyage.date_depart|date:"d/m/Y" }} au {{ voyage.date_retour|date:"d/m/Y" }}</p>
+                    <p><strong>Prix par personne :</strong> {{ voyage.prix_personne }} €</p>
+                </div>
+
+                                <form method="post">
+                    
+                    <!-- Nombre de personnes -->
+                    <div class="mb-3">
+                        <label for="{{ form.nombre_personnes.id_for_label }}" class="form-label">
+                            Nombre de personnes
+                        </label>
+                        {{ form.nombre_personnes.errors }}
+                        <input type="number" 
+                               name="{{ form.nombre_personnes.name }}"
+                               class="form-control {% if form.nombre_personnes.errors %}is-invalid{% endif %}"
+                               id="{{ form.nombre_personnes.id_for_label }}"
+                               min="1"
+                               max="{{ voyage.places_disponibles }}"
+                               required>
+                        <div class="form-text">Maximum {{ voyage.places_disponibles }} places disponibles</div>
+                    </div>
+
+                    <!-- Âges des enfants -->
+                    <div class="mb-3">
+                        <label for="{{ form.ages_enfants.id_for_label }}" class="form-label">
+                            Âges des enfants (optionnel)
+                        </label>
+                        {{ form.ages_enfants.errors }}
+                        <input type="text" 
+                               name="{{ form.ages_enfants.name }}"
+                               class="form-control {% if form.ages_enfants.errors %}is-invalid{% endif %}"
+                               id="{{ form.ages_enfants.id_for_label }}"
+                               placeholder="Ex: 5, 8, 12">
+                        <div class="form-text">Séparez les âges par des virgules</div>
+                    </div>
+
+                    <!-- Options -->
+                    {% if options %}
+                        <div class="mb-4">
+                            <label class="form-label">Options supplémentaires</label>
+                            {{ form.options_choisies.errors }}
+                            {% for option in options %}
+                                <div class="form-check">
+                                    <input type="checkbox" 
+                                           name="{{ form.options_choisies.name }}"
+                                           value="{{ option.id }}"
+                                           class="form-check-input"
+                                           id="option_{{ option.id }}">
+                                    <label class="form-check-label" for="option_{{ option.id }}">
+                                        {{ option.nom }} - {{ option.prix }} €
+                                        <small class="text-muted d-block">{{ option.description }}</small>
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Boutons -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Confirmer la réservation
+                        </button>
+                        <a href="{% url 'voyages:detail_voyage' voyage.pk %}" class="btn btn-outline-secondary">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

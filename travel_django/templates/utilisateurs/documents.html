@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Mes Documents - {{ user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="documents-container">
+    <div class="documents-header">
+        <h1>Mes Documents</h1>
+        <p class="subtitle">Retrouvez ici tous vos documents de voyage</p>
+    </div>
+
+    {% if documents_par_reservation %}
+        {% for docs in documents_par_reservation %}
+            <div class="reservation-documents">
+                <div class="reservation-info">
+                    <h2>{{ docs.reservation.voyage.nom }}</h2>
+                    <div class="reservation-details">
+                        <span class="dates">
+                            <i class="fas fa-calendar"></i>
+                            {{ docs.reservation.voyage.date_depart|date:"d/m/Y" }} - {{ docs.reservation.voyage.date_retour|date:"d/m/Y" }}
+                        </span>
+                        <span class="destination">
+                            <i class="fas fa-map-marker-alt"></i>
+                            {{ docs.reservation.voyage.destination }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="documents-grid">
+                    {% for document in docs.documents %}
+                        <div class="document-card {% if not document.disponible %}disabled{% endif %}">
+                            <div class="document-icon">
+                                <i class="{{ document.icon }}"></i>
+                            </div>
+                            <div class="document-info">
+                                <h3>{{ document.nom }}</h3>
+                                {% if document.disponible %}
+                                    <a href="{{ document.url }}" class="btn-download" target="_blank">
+                                        <i class="fas fa-download"></i> Télécharger
+                                    </a>
+                                {% else %}
+                                    <span class="non-disponible">Non disponible</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>Vous n'avez pas encore de documents disponibles</p>
+            <a href="{% url 'voyages:liste' %}" class="btn-primary">Découvrir nos voyages</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .documents-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+    }
+
+    .documents-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .documents-header .subtitle {
+        color: #6c757d;
+        margin-top: 0.5rem;
+    }
+
+    .reservation-documents {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .reservation-info {
+        padding: 1.5rem;
+        background: var(--primary);
+        color: white;
+    }
+
+    .reservation-info h2 {
+        margin: 0;
+        font-size: 1.5rem;
+    }
+
+    .reservation-details {
+        display: flex;
+        gap: 2rem;
+        margin-top: 1rem;
+        font-size: 0.9rem;
+    }
+
+    .reservation-details i {
+        margin-right: 0.5rem;
+    }
+
+    .documents-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1.5rem;
+        padding: 1.5rem;
+    }
+
+    .document-card {
+        display: flex;
+        align-items: center;
+        padding: 1rem;
+        border: 1px solid #eee;
+        border-radius: 8px;
+        transition: transform 0.2s;
+    }
+
+    .document-card:hover:not(.disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .document-card.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .document-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--primary);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.5rem;
+        margin-right: 1rem;
+    }
+
+    .document-info {
+        flex: 1;
+    }
+
+    .document-info h3 {
+        margin: 0 0 0.5rem 0;
+        font-size: 1rem;
+    }
+
+    .btn-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--primary);
+        color: white;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: background-color 0.2s;
+    }
+
+    .btn-download:hover {
+        background: var(--primary-dark);
+    }
+
+    .non-disponible {
+        color: #6c757d;
+        font-size: 0.875rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+
+    .empty-state p {
+        color: #6c757d;
+        margin-bottom: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .documents-container {
+            padding: 1rem;
+        }
+
+        .reservation-details {
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .documents-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %} 

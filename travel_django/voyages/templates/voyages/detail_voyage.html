@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ voyage.nom }} - Tripilo{% endblock %}
+
+{% block content %}
+<div class="hero-section" style="background-image: url('{% if voyage.image %}{{ voyage.image.url }}{% else %}{% static 'images/default-hero.jpg' %}{% endif %}');">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <h1 class="display-4 fw-bold mb-4 text-white">{{ voyage.nom }}</h1>
+                <div class="d-flex gap-3 mb-4">
+                    <span class="badge bg-primary">
+                        <i class="fas fa-map-marker-alt me-2"></i>{{ voyage.destination }}
+                    </span>
+                    <span class="badge bg-primary">
+                        <i class="fas fa-calendar me-2"></i>{{ voyage.date_depart|date:"d/m/Y" }}
+                    </span>
+                    <span class="badge bg-primary">
+                        <i class="fas fa-users me-2"></i>{{ voyage.places_disponibles }} places
+                    </span>
+                </div>
+                {% if voyage.images.all %}
+                <div class="voyage-gallery mb-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for img in voyage.images.all %}
+                            <img src="{{ img.image.url }}" alt="Image supplémentaire" class="img-thumbnail gallery-thumb" style="max-width: 120px; max-height: 80px; object-fit: cover; cursor:pointer;" data-full="{{ img.image.url }}">
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="row g-4">
+        <!-- Informations principales -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h2 class="fw-bold mb-3">À propos de ce voyage</h2>
+                    <p>{{ voyage.description }}</p>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt text-primary me-2"></i><strong>Départ:</strong> {{ voyage.lieu_depart }}</li>
+                        <li class="mb-2"><i class="fas fa-map-signs text-success me-2"></i><strong>Destination:</strong> {{ voyage.destination }}</li>
+                        <li class="mb-2"><i class="fas fa-calendar-alt text-primary me-2"></i><strong>Date de départ:</strong> {{ voyage.date_depart|date:"d/m/Y" }}</li>
+                        <li class="mb-2"><i class="fas fa-calendar-check text-success me-2"></i><strong>Date de retour:</strong> {{ voyage.date_retour|date:"d/m/Y" }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Prix et réservation -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <span class="display-4 fw-bold text-primary">{{ voyage.prix|floatformat:2 }} €</span>
+                        <p class="text-muted mb-0">par personne</p>
+                        <div id="prix-total" class="mt-2">
+                            <span class="h5">Prix total: <span class="text-primary">{{ voyage.prix|floatformat:2 }} €</span></span>
+                        </div>
+                    </div>
+
+                    {% if voyage.places_disponibles > 0 %}
+                        <form method="post" action="{% url 'voyages:reserver_voyage' voyage.pk %}" id="reservation-form" aria-label="Formulaire de réservation">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="nombre_personnes" class="form-label">Nombre de personnes</label>
+                                <input type="number" class="form-control" id="nombre_personnes" name="nombre_personnes"
+                                       min="1" max="{{ voyage.places_disponibles }}" value="1" required
+                                       aria-required="true" aria-label="Nombre de personnes">
+                                <div class="invalid-feedback" id="nombre-error" style="display:none;">Le nombre doit être au moins 1.</div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100" id="submit-btn">
+                                <span id="spinner" class="spinner-border spinner-border-sm me-2" style="display:none;" role="status" aria-hidden="true"></span>
+                                <i class="fas fa-calendar-check me-2"></i>Réserver maintenant
+                            </button>
+                            <div class="alert alert-success mt-3" id="success-message" style="display:none;">
+                                <i class="fas fa-check-circle me-2"></i>Réservation envoyée avec succès !
+                            </div>
+                        </form>
+                    {% else %}
+                        <div class="alert alert-warning mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            Désolé, ce voyage est complet.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Informations pratiques -->
+            <div class="card">
+                <div class="card-body">
+                    <h3 class="h5 fw-bold mb-3">Informations pratiques</h3>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <i class="fas fa-clock text-primary me-2"></i>
+                            Durée: {% if duration_in_days %}{{ duration_in_days }} jours{% else %}N/A{% endif %}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-users text-primary me-2"></i>
+                            Places disponibles: {{ voyage.places_disponibles }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user-tie text-primary me-2"></i>
+                            Agent responsable: {% if voyage.agent %}{{ voyage.agent.first_name }} {{ voyage.agent.last_name }}{% else %}N/A{% endif %}
+                        </li>
+                        {% if voyage.transport %}
+                            <li class="mb-2">
+                                <i class="fas fa-plane text-primary me-2"></i>
+                                Transport: {{ voyage.transport }}
+                            </li>
+                        {% endif %}
+                        {% if voyage.hebergement %}
+                            <li class="mb-2">
+                                <i class="fas fa-hotel text-primary me-2"></i>
+                                Hébergement: {{ voyage.hebergement }}
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions admin -->
+    {% if request.user.is_authenticated and request.user.type_utilisateur == 'agent' %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="h5 fw-bold mb-3">Actions administrateur</h3>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'voyages:modifier_voyage' voyage.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-2"></i>Modifier
+                    </a>
+                    <a href="{% url 'voyages:supprimer_voyage' voyage.pk %}" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Supprimer
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% elif request.user.is_authenticated and request.user.type_utilisateur == 'admin' %}
+        <div class="card mt-4">
+            <div class="card-body">
+                <h3 class="h5 fw-bold mb-3">Actions administrateur</h3>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'voyages:modifier_voyage' voyage.pk %}" class="btn btn-outline-primary">
+                        <i class="fas fa-edit me-2"></i>Modifier
+                    </a>
+                    <a href="{% url 'voyages:supprimer_voyage' voyage.pk %}" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Supprimer
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Lightbox Modal for image preview -->
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content bg-transparent border-0">
+      <div class="modal-body p-0 text-center">
+        <img id="modalImage" src="" alt="Aperçu" class="img-fluid rounded shadow">
+      </div>
+      <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="Fermer"></button>
+    </div>
+  </div>
+</div>
+
+{% block extra_css %}
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--primary-color);
+}
+
+.timeline-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: -21px;
+    top: 20px;
+    bottom: 0;
+    width: 2px;
+    background: var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updatePrixTotal() {
+    const prixPersonne = parseFloat("{{ voyage.prix|floatformat:2 }}".replace(',', '.'));
+    const nombrePersonnes = parseInt(document.getElementById('nombre_personnes').value) || 1;
+    const prixTotal = (prixPersonne * nombrePersonnes).toFixed(2) + ' €';
+    document.querySelector('#prix-total span.text-primary').textContent = prixTotal;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const nombreInput = document.getElementById('nombre_personnes');
+    const form = document.getElementById('reservation-form');
+    const errorDiv = document.getElementById('nombre-error');
+    const spinner = document.getElementById('spinner');
+    const submitBtn = document.getElementById('submit-btn');
+    const successMsg = document.getElementById('success-message');
+
+    // Lightbox for gallery images
+    const imageModal = document.getElementById('imageModal');
+    const modal = new bootstrap.Modal(imageModal);
+    
+    document.querySelectorAll('.gallery-thumb').forEach(function(img) {
+        img.addEventListener('click', function() {
+            var modalImg = document.getElementById('modalImage');
+            modalImg.src = this.getAttribute('data-full');
+            modal.show();
+        });
+    });
+
+    // Clean up modal backdrop when closed
+    imageModal.addEventListener('hidden.bs.modal', function () {
+        document.body.classList.remove('modal-open');
+        document.body.style.overflow = '';
+        document.body.style.paddingRight = '';
+        const backdrop = document.querySelector('.modal-backdrop');
+        if (backdrop) {
+            backdrop.remove();
+        }
+    });
+
+    if (nombreInput) {
+        nombreInput.addEventListener('input', function() {
+            updatePrixTotal();
+            if (parseInt(this.value) < 1) {
+                errorDiv.style.display = 'block';
+                this.classList.add('is-invalid');
+            } else {
+                errorDiv.style.display = 'none';
+                this.classList.remove('is-invalid');
+            }
+        });
+        updatePrixTotal();
+    }
+
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (parseInt(nombreInput.value) < 1) {
+                errorDiv.style.display = 'block';
+                nombreInput.classList.add('is-invalid');
+                e.preventDefault();
+                return false;
+            }
+            spinner.style.display = 'inline-block';
+            submitBtn.setAttribute('disabled', 'disabled');
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock %} 

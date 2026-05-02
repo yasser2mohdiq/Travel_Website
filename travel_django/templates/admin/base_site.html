@@ -1,0 +1,101 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | Administration de l'Agence de Voyages{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">
+        Administration de l'Agence de Voyages
+    </a>
+</h1>
+{% endblock %}
+
+{% block extrastyle %}
+<style>
+:root {
+    --primary: #0d6efd;
+    --secondary: #6c757d;
+    --accent: #0dcaf0;
+    --primary-fg: #fff;
+}
+
+/* En-tête */
+#header {
+    background: var(--primary);
+    color: var(--primary-fg);
+}
+
+#branding h1 {
+    color: var(--primary-fg);
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: var(--primary);
+}
+
+div.breadcrumbs {
+    background: var(--secondary);
+}
+
+/* Liens */
+a:link, a:visited {
+    color: var(--primary);
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: var(--primary);
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover {
+    background: var(--accent);
+}
+
+/* Messages */
+.message {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    color: #856404;
+}
+
+/* Tableaux */
+thead th {
+    background: var(--primary);
+    color: var(--primary-fg);
+}
+
+/* Formulaires */
+.form-row {
+    border-bottom: 1px solid #eee;
+    padding: 1em;
+}
+
+fieldset {
+    border: 1px solid #eee;
+    padding: 1em;
+    margin: 0 0 1em 0;
+}
+
+/* Personnalisation des widgets */
+.vDateField, .vTimeField {
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    padding: 5px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+    #header {
+        padding: 10px 20px;
+    }
+    
+    #branding h1 {
+        font-size: 18px;
+    }
+    
+    .form-row {
+        padding: 8px;
+    }
+}
+</style>
+{% endblock %} 

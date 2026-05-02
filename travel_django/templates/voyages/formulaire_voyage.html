@@ -1,0 +1,213 @@
+{% extends "voyages/admin_base.html" %}
+{% load static %}
+
+{% block page_title %}{{ titre }}{% endblock %}
+
+{% block admin_content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <h3>Informations générales</h3>
+                    
+                    <!-- Champs du voyage -->
+                    {% for field in form_voyage %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ field.errors|join:", " }}
+                        </div>
+                        {% endif %}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <!-- Options du voyage -->
+                    <div class="mt-4">
+                        <h3>Options du voyage</h3>
+                        {{ formset_options.management_form }}
+                        <div id="options-formset">
+                            {% for form in formset_options %}
+                            <div class="option-form border rounded p-3 mb-3">
+                                {% for hidden in form.hidden_fields %}
+                                {{ hidden }}
+                                {% endfor %}
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.nom.id_for_label }}" class="form-label">{{ form.nom.label }}</label>
+                                            {{ form.nom }}
+                                            {% if form.nom.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.nom.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ form.prix.id_for_label }}" class="form-label">{{ form.prix.label }}</label>
+                                            {{ form.prix }}
+                                            {% if form.prix.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.prix.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <div class="mb-3">
+                                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                                            {{ form.description }}
+                                            {% if form.description.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.description.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if formset_options.can_delete %}
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        {{ form.DELETE }}
+                                        <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">
+                                            Supprimer cette option
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="add-option">Ajouter une option</button>
+                    </div>
+
+                    <!-- Itinéraire -->
+                    <div class="mt-4">
+                        <h3>Itinéraire</h3>
+                        {{ formset_itineraire.management_form }}
+                        <div id="itineraire-formset">
+                            {% for form in formset_itineraire %}
+                            <div class="itineraire-form border rounded p-3 mb-3">
+                                {% for hidden in form.hidden_fields %}
+                                {{ hidden }}
+                                {% endfor %}
+                                
+                                <div class="row">
+                                    <div class="col-md-2">
+                                        <div class="mb-3">
+                                            <label for="{{ form.jour.id_for_label }}" class="form-label">{{ form.jour.label }}</label>
+                                            {{ form.jour }}
+                                            {% if form.jour.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.jour.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-10">
+                                        <div class="mb-3">
+                                            <label for="{{ form.nom.id_for_label }}" class="form-label">{{ form.nom.label }}</label>
+                                            {{ form.nom }}
+                                            {% if form.nom.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.nom.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <label for="{{ form.description.id_for_label }}" class="form-label">{{ form.description.label }}</label>
+                                            {{ form.description }}
+                                            {% if form.description.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.description.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {% if formset_itineraire.can_delete %}
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        {{ form.DELETE }}
+                                        <label class="form-check-label" for="{{ form.DELETE.id_for_label }}">
+                                            Supprimer ce point d'itinéraire
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="add-itineraire">Ajouter un point d'itinéraire</button>
+                    </div>
+
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary">{{ titre }}</button>
+                        <a href="{% url 'voyages:accueil' %}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des formsets pour les options
+    const optionsFormset = document.getElementById('options-formset');
+    const addOptionBtn = document.getElementById('add-option');
+    let optionFormCount = {{ formset_options.total_form_count }};
+
+    if (addOptionBtn) {
+        addOptionBtn.addEventListener('click', function() {
+            const forms = optionsFormset.getElementsByClassName('option-form');
+            const newForm = forms[0].cloneNode(true);
+            const formRegex = RegExp(`option-\\d+-`,'g');
+            
+            newForm.innerHTML = newForm.innerHTML.replace(formRegex, `option-${optionFormCount}-`);
+            optionsFormset.appendChild(newForm);
+            
+            const totalForms = document.querySelector('#id_option-TOTAL_FORMS');
+            totalForms.value = ++optionFormCount;
+        });
+    }
+
+    // Gestion des formsets pour l'itinéraire
+    const itineraireFormset = document.getElementById('itineraire-formset');
+    const addItineraireBtn = document.getElementById('add-itineraire');
+    let itineraireFormCount = {{ formset_itineraire.total_form_count }};
+
+    if (addItineraireBtn) {
+        addItineraireBtn.addEventListener('click', function() {
+            const forms = itineraireFormset.getElementsByClassName('itineraire-form');
+            const newForm = forms[0].cloneNode(true);
+            const formRegex = RegExp(`itineraire-\\d+-`,'g');
+            
+            newForm.innerHTML = newForm.innerHTML.replace(formRegex, `itineraire-${itineraireFormCount}-`);
+            itineraireFormset.appendChild(newForm);
+            
+            const totalForms = document.querySelector('#id_itineraire-TOTAL_FORMS');
+            totalForms.value = ++itineraireFormCount;
+        });
+    }
+});
+</script>
+{% endblock %} 

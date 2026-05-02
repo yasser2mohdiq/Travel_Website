@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block title %}Paiement effectué{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+    <h2 class="text-success">Paiement effectué avec succès !</h2>
+    <p>Votre réservation pour <strong>{{ reservation.voyage.titre }}</strong> est maintenant payée.</p>
+    <a href="{% url 'voyages:mes_reservations' %}" class="btn btn-primary mt-3">Retour à mes réservations</a>
+</div>
+{% endblock %} 

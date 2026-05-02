@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Aviona - Voyages{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #2C3E50;
+            --secondary-color: #E74C3C;
+            --accent-color: #3498DB;
+            --background-color: #F8F9FA;
+            --text-color: #2C3E50;
+            --light-gray: #ECF0F1;
+            --dark-gray: #7F8C8D;
+            --gradient: linear-gradient(90deg, #3498DB 0%, #2C3E50 100%);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Navbar Styling */
+        .navbar {
+            background: var(--primary-color);
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+
+        .navbar-brand i {
+            color: var(--secondary-color);
+            margin-right: 0.5rem;
+        }
+
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem !important;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--secondary-color) !important;
+            transform: translateY(-2px);
+        }
+
+        /* Button Styling */
+        .btn {
+            padding: 0.6rem 1.5rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+            border-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: #c0392b;
+            border-color: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Alert Styling */
+        .alert {
+            border: none;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Form Styling */
+        .form-control {
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--light-gray);
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 3rem 0 1rem 0;
+            margin-top: 0;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(rgba(44, 62, 80, 0.85), rgba(44, 62, 80, 0.85)),
+                        url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 7rem 0 5rem 0;
+            margin-bottom: 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-section .display-3 {
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .hero-section .lead {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+        }
+
+        .search-bar {
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 24px rgba(44,62,80,0.15);
+        }
+
+        .search-bar input, .search-bar select {
+            border-radius: 8px;
+            border: none;
+            margin-right: 0.5rem;
+        }
+
+        .search-bar .btn {
+            border-radius: 8px;
+        }
+
+        .testimonials {
+            background: var(--light-gray);
+            padding: 4rem 0;
+        }
+
+        .testimonial-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+            padding: 2rem;
+            margin: 1rem;
+            text-align: center;
+        }
+
+        .testimonial-card .fa-quote-left {
+            color: var(--accent-color);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .testimonial-card .testimonial-author {
+            font-weight: 600;
+            margin-top: 1rem;
+            color: var(--primary-color);
+        }
+
+        .newsletter {
+            background: var(--gradient);
+            color: #fff;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .newsletter input[type="email"] {
+            border-radius: 8px;
+            border: none;
+            padding: 0.75rem 1rem;
+            margin-right: 0.5rem;
+            width: 250px;
+            max-width: 100%;
+        }
+
+        .newsletter .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .footer .social-icons a {
+            color: #fff;
+            margin-right: 1rem;
+            font-size: 1.3rem;
+            transition: color 0.3s;
+        }
+
+        .footer .social-icons a:hover {
+            color: var(--accent-color);
+        }
+
+        @media (max-width: 768px) {
+            .hero-section { padding: 4rem 0 2rem 0; }
+            .testimonials { padding: 2rem 0; }
+            .newsletter { padding: 2rem 0; }
+            .footer { padding: 2rem 0 1rem 0; }
+        }
+
+        /* Custom Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'voyages:accueil' %}">
+                <i class="fas fa-plane"></i> Aviona
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'voyages:accueil' %}">Accueil</a>
+                    </li>
+                    {% if user.is_authenticated and user.type_utilisateur == 'admin' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:admin_dashboard' %}">Tableau de bord admin</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:admin_reports' %}">Rapports</a>
+                        </li>
+                    {% elif user.is_authenticated and user.type_utilisateur == 'agent' %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:creer_voyage' %}">Créer un Voyage</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:gerer_reservations' %}">Gérer Réservations</a>
+                        </li>
+                    {% elif user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:liste_voyages' %}">Réserver un voyage</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'voyages:mes_reservations' %}">Mes Réservations</a>
+                        </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link position-relative" href="#" id="notificationDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-bell"></i>
+                                {% if user_notifications and user_notifications.count %}
+                                    <span class="badge bg-danger position-absolute top-0 start-100 translate-middle">{{ user_notifications.count }}</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="notificationDropdown" style="min-width: 320px; max-width: 400px;">
+                                <li class="dropdown-header">Notifications</li>
+                                {% if user_notifications and user_notifications.count %}
+                                    {% for notif in user_notifications %}
+                                        <li>
+                                            {% if notif.link %}
+                                                <a class="dropdown-item small text-wrap" href="{{ notif.link }}">
+                                                    <i class="fas fa-bell text-warning me-1"></i> {{ notif.message|truncatechars:80 }}
+                                                    <br><span class="text-muted small">{{ notif.created_at|date:"d/m/Y H:i" }}</span>
+                                                </a>
+                                            {% else %}
+                                                <div class="dropdown-item small text-wrap">
+                                                    <i class="fas fa-bell text-warning me-1"></i> {{ notif.message|truncatechars:80 }}
+                                                    <br><span class="text-muted small">{{ notif.created_at|date:"d/m/Y H:i" }}</span>
+                                                </div>
+                                            {% endif %}
+                                        </li>
+                                    {% endfor %}
+                                {% else %}
+                                    <li><div class="dropdown-item text-muted">Aucune notification</div></li>
+                                {% endif %}
+                                <li>
+                                    <form method="post" action="{% url 'voyages:mark_all_notifications_read' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-center text-primary">Tout marquer comme lu</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle position-relative" href="#" id="navbarDropdown" role="button" 
+                               data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ user.get_full_name|default:user.username }}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'utilisateurs:profil' %}">Mon Profil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'utilisateurs:deconnexion' %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item">Déconnexion</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'utilisateurs:connexion' %}">Connexion</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'utilisateurs:inscription' %}">Inscription</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-cta" href="{% url 'voyages:liste_voyages' %}"><i class="fas fa-search me-2"></i>Explorer les Voyages</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section (only on home page) -->
+    {% if request.path == '/' or request.path == '/voyages/' %}
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-3 mb-3 animate-fade-in">Explorez le monde avec Aviona</h1>
+            <p class="lead animate-fade-in">Des voyages inoubliables, des destinations de rêve, et des expériences uniques vous attendent.</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show animate-fade-in" role="alert">
+                    {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container py-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials">
+        <div class="container">
+            <h2 class="text-center mb-5 fw-bold">Ce que disent nos voyageurs</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Un voyage exceptionnel organisé par Aviona ! Tout était parfait, du début à la fin. Je recommande vivement."</p>
+                        <div class="testimonial-author">— Sarah L.</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Des destinations de rêve et une équipe à l'écoute. Merci pour ces souvenirs inoubliables !"</p>
+                        <div class="testimonial-author">— Marc D.</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"Service client au top, organisation parfaite. Je repartirai avec Aviona sans hésiter !"</p>
+                        <div class="testimonial-author">— Julie P.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter Signup -->
+    <section class="newsletter">
+        <div class="container">
+            <h2 class="mb-3 fw-bold">Restez informé des nouveautés</h2>
+            <p class="mb-4">Inscrivez-vous à notre newsletter pour recevoir les meilleures offres et inspirations de voyage.</p>
+            <form class="d-flex justify-content-center flex-wrap" method="post" action="#">
+                <input type="email" name="email" class="form-control me-2 mb-2 mb-md-0" placeholder="Votre email" required>
+                <button type="submit" class="btn btn-secondary">S'inscrire</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">À propos d'Aviona</h5>
+                    <p>Votre partenaire de confiance pour des voyages inoubliables. Découvrez le monde avec Aviona.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5 class="mb-3">Liens rapides</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'voyages:accueil' %}" class="text-white">Accueil</a></li>
+                        <li><a href="#" class="text-white">Destinations</a></li>
+                        <li><a href="#" class="text-white">Contact</a></li>
+                    </ul>
+                    <div class="social-icons mt-3">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5 class="mb-3">Contactez-nous</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-phone me-2"></i> +212 657344539</li>
+                        <li><i class="fas fa-envelope me-2"></i> contact@aviona.com</li>
+                        <li><i class="fas fa-map-marker-alt me-2"></i> Morocco, Casablanca</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="mt-4 mb-4" style="border-color: rgba(255,255,255,0.1);">
+            <div class="text-center">
+                <p class="mb-0">&copy; 2025 Aviona. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

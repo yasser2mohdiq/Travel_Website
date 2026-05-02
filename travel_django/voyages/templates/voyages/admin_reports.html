@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% block title %}Rapports Administrateur{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Rapports sur les ventes et réservations</h1>
+    <a href="{% url 'voyages:admin_dashboard' %}" class="btn btn-secondary mb-4">Retour au tableau de bord</a>
+
+    <!-- Statistiques générales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Total des ventes</h5>
+                    <div class="display-6 fw-bold">{{ total_sales|floatformat:2 }} €</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Nombre total de réservations</h5>
+                    <div class="display-6 fw-bold">{{ total_reservations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Réservations confirmées</h5>
+                    <div class="display-6 fw-bold">{{ confirmed_reservations }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <h5 class="card-title">Réservations en attente</h5>
+                    <div class="display-6 fw-bold">{{ pending_reservations }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Réservations par voyage -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="mb-0">Réservations par voyage</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Voyage</th>
+                            <th>Nombre de réservations</th>
+                            <th>Total des ventes</th>
+                            <th>Places disponibles</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for voyage in reservations_per_voyage %}
+                        <tr>
+                            <td>{{ voyage.titre }}</td>
+                            <td>{{ voyage.count }}</td>
+                            <td>{{ voyage.total_sales|floatformat:2 }} €</td>
+                            <td>{{ voyage.places_disponibles }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistiques mensuelles -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="mb-0">Statistiques mensuelles</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Mois</th>
+                            <th>Nombre de réservations</th>
+                            <th>Total des ventes</th>
+                            <th>Réservations confirmées</th>
+                            <th>Réservations en attente</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in monthly_stats %}
+                        <tr>
+                            <td>{{ stat.month|date:"F Y" }}</td>
+                            <td>{{ stat.total_reservations }}</td>
+                            <td>{{ stat.total_sales|floatformat:2 }} €</td>
+                            <td>{{ stat.confirmed_reservations }}</td>
+                            <td>{{ stat.pending_reservations }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top destinations -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="mb-0">Top destinations</h2>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Destination</th>
+                            <th>Nombre de voyages</th>
+                            <th>Nombre de réservations</th>
+                            <th>Total des ventes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dest in top_destinations %}
+                        <tr>
+                            <td>{{ dest.destination }}</td>
+                            <td>{{ dest.voyage_count }}</td>
+                            <td>{{ dest.reservation_count }}</td>
+                            <td>{{ dest.total_sales|floatformat:2 }} €</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
